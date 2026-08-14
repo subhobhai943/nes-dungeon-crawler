@@ -1,0 +1,108 @@
+name: Build & Release NES ROM
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build NES ROM
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git
+
+      - name: Cache cc65 compiler toolchain
+        id: cache-cc65
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/bin/cc65
+            /usr/local/bin/ca65
+            /usr/local/bin/ld65
+            /usr/local/bin/ar65
+            /usr/local/bin/cl65
+            /usr/local/share/cc65
+          key: ${{ runner.os }}-cc65-build-v2
+
+      - name: Build and install cc65
+        if: steps.cache-cc65.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 https://github.com/cc65/cc65.git cc65_src
+          cd cc65_src
+          make -j$(nproc)
+          sudo make install PREFIX=/usr/local
+
+      - name: Verify cc65 installation
+        run: |
+          cc65 --version
+          ca65 --version
+          ld65 --version
+
+      - name: Compile NES ROM from C and Assembly source
+        run: |
+          make clean
+          make CC65_SHARE=/usr/local/share/cc65
+
+      - name: Verify ROM output
+        run: |
+          ls -lh dungeon_crawler.nes
+          file dungeon_crawler.nes
+
+      - name: Upload ROM Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dungeon_crawler_nes_rom
+          path: dungeon_crawler.nes
+          if-no-files-found: error
+
+  release:
+    name: Create GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download ROM Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dungeon_crawler_nes_rom
+
+      - name: Create GitHub Release with .nes ROM
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dungeon_crawler.nes
+          tag_name: ${{ github.ref_name || 'v1.0.0' }}
+          name: "Shadows of the Labyrinth NES Release ${{ github.ref_name || 'v1.0.0' }}"
+          body: |
+            ## 🗡️ Shadows of the Labyrinth - 8-Bit NES Action RPG
+
+            Download `dungeon_crawler.nes` below to play on real NES hardware or any NES emulator (Mesen, FCEUX, RetroArch, OpenEmu, EverDrive N8, etc.).
+
+            ### 🎮 Controls:
+            - **D-Pad / Arrows / WASD**: Move Hero
+            - **A Button / Z / J**: Sword Attack
+            - **B Button / X / K**: Use Healing Potion
+            - **Start / Enter / Space**: Start / Pause
+            - **Select / Shift**: Options
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
