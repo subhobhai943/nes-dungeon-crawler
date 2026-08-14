@@ -8,34 +8,33 @@ AFLAGS = -t nes -I $(CC65_SHARE)/asminc
 LDFLAGS = -C nes.cfg -m dungeon_crawler.map
 
 TARGET = dungeon_crawler.nes
-CHR = assets/graphics.chr
 
 SOURCES_C = src/main.c src/dungeon.c src/player.c src/enemies.c src/audio.c
-OBJS = crt0.o src/main.o src/dungeon.o src/player.o src/enemies.o src/audio.o
+OBJS = crt0.o src/graphics.o src/main.o src/dungeon.o src/player.o src/enemies.o src/audio.o
 
 .SUFFIXES:
 
-all: $(CHR) $(TARGET)
-
-$(CHR): tools/chr_generator.py
-	python3 tools/chr_generator.py $(CHR)
+all: $(TARGET)
 
 src/%.o: src/%.c include/*.h
 	$(CC65) $(CFLAGS) $< -o $(@:.o=.s)
 	$(CA65) $(AFLAGS) $(@:.o=.s) -o $@
 
-crt0.o: crt0.s $(CHR)
+src/graphics.o: src/graphics.s
+	$(CA65) $(AFLAGS) $< -o $@
+
+crt0.o: crt0.s
 	$(CA65) $(AFLAGS) $< -o $@
 
 $(TARGET): $(OBJS) nes.cfg
 	$(LD65) $(LDFLAGS) $(OBJS) $(CC65_SHARE)/lib/nes.lib -o $(TARGET)
-	cp $(TARGET) web/$(TARGET)
 	@echo "============================================="
 	@echo " Build Success: $(TARGET) created!"
 	@echo "============================================="
 
 clean:
-	rm -f src/*.s src/*.o crt0.o $(TARGET) web/$(TARGET) dungeon_crawler.map
+	rm -f src/main.s src/dungeon.s src/player.s src/enemies.s src/audio.s
+	rm -f src/*.o crt0.o $(TARGET) web/$(TARGET) dungeon_crawler.map
 
 run: all
 	@echo "Starting web emulator server..."

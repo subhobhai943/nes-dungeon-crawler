@@ -83,7 +83,7 @@ An authentic 8-bit Action RPG / Dungeon Crawler written in **C language** for th
 nes-dungeon-crawler/
 ├── Makefile                # Automated build pipeline for ROM and web runner
 ├── nes.cfg                 # Linker memory map (NROM-256 32KB PRG / 8KB CHR)
-├── crt0.s                  # 6502 assembly startup, NMI VBlank handler, PPU/APU driver
+├── crt0.s                  # 6502 assembly startup, NMI VBlank handler, APU driver
 ├── include/
 │   ├── neslib.h            # NES hardware interface prototypes and constants
 │   ├── dungeon.h           # Dungeon layouts, metatiles, and room definitions
@@ -95,18 +95,13 @@ nes-dungeon-crawler/
 │   ├── dungeon.c           # Room loader, tile rendering, HUD stats, and interactions
 │   ├── player.c            # Hero physics, sword attacks, and tile collisions
 │   ├── enemies.c           # Slime, skeleton, knight, projectile, and dragon AI
-│   └── audio.c             # APU chiptune driver and melody sequencing
-├── tools/
-│   └── chr_generator.py    # Generates 8KB graphics.chr ROM with pixel art tiles
-├── assets/
-│   └── graphics.chr        # Compiled 8KB pattern table binary
+│   ├── audio.c             # APU chiptune driver and melody sequencing
+│   └── graphics.s          # 8KB CHR-ROM Pattern Tables in 6502 Assembly
 ├── web/
 │   ├── index.html          # Web arcade player with CRT frame and game manual
 │   ├── style.css           # Retro styling
 │   ├── emulator.js         # Web Audio and JSNES emulator runtime
-│   ├── jsnes.min.js        # JavaScript NES emulator library
 │   └── server.py           # Local HTTP server
-├── dungeon_crawler.nes     # Compiled 40KB NES ROM cartridge binary
 └── README.md
 ```
 

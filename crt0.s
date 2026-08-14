@@ -780,9 +780,3 @@ sfx_channel_next:
     .word nmi               ; $FFFA: NMI vector
     .word reset             ; $FFFC: Reset vector
     .word irq               ; $FFFE: IRQ/BRK vector
-
-; ===========================================================================
-; CHR-ROM Segment (8KB pattern table binary)
-; ===========================================================================
-.segment "CHARS"
-    .incbin "assets/graphics.chr"

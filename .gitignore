@@ -1,11 +1,21 @@
-# Build intermediate objects and assembly dumps
-src/*.s
+# Build outputs and ROM binaries
+*.nes
+*.chr
+*.map
+web/*.nes
+web/jsnes.min.js
+
+# Intermediate objects and assembly output
 src/*.o
 crt0.o
-*.map
-.DS_Store
+src/main.s
+src/dungeon.s
+src/player.s
+src/enemies.s
+src/audio.s
 
-# Temporary files
+# Editor & OS files
+.DS_Store
 __pycache__/
 *.pyc
 *.swp
