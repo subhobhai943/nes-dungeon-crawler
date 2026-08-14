@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadows of the Labyrinth - 8-Bit NES Action RPG (C Language)</title>
+    <meta name="description" content="An authentic 8-bit NES dungeon crawler action RPG written in C for the Nintendo Entertainment System (MOS 6502).">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <span class="brand-badge">NES 8-BIT</span>
+            <h1>Shadows of the Labyrinth</h1>
+        </div>
+        <div class="header-actions">
+            <a href="/dungeon_crawler.nes" download="dungeon_crawler.nes" class="btn btn-primary" id="btn-download">
+                💾 Download .NES ROM
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Emulator Console Section -->
+        <section class="console-wrapper">
+            <div class="nes-console-chassis">
+                <div class="screen-bezel scanlines-active">
+                    <canvas id="nes-canvas" width="256" height="240"></canvas>
+                </div>
+
+                <div class="console-controls-bar">
+                    <div class="status-indicator">
+                        <span class="status-dot"></span>
+                        <span id="status-text">Loading ROM...</span>
+                    </div>
+
+                    <div class="console-button-group">
+                        <button class="btn" id="btn-sound">🔊 Audio ON</button>
+                        <button class="btn" id="btn-scanlines">📺 CRT Filter</button>
+                        <button class="btn" id="btn-reset">🔄 Reset</button>
+                    </div>
+                </div>
+
+                <!-- On-Screen Virtual Touch Controller -->
+                <div class="touch-controller">
+                    <div class="touch-dpad">
+                        <div></div>
+                        <button class="touch-btn" id="touch-up">▲</button>
+                        <div></div>
+                        <button class="touch-btn" id="touch-left">◀</button>
+                        <div></div>
+                        <button class="touch-btn" id="touch-right">▶</button>
+                        <div></div>
+                        <button class="touch-btn" id="touch-down">▼</button>
+                        <div></div>
+                    </div>
+
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn" id="touch-select" style="font-size: 0.7rem; padding: 0.4rem 0.6rem;">SELECT</button>
+                        <button class="btn" id="touch-start" style="font-size: 0.7rem; padding: 0.4rem 0.6rem;">START</button>
+                    </div>
+
+                    <div class="touch-actions">
+                        <button class="touch-action-btn" id="touch-b" style="background-color: #3f51b5;">B</button>
+                        <button class="touch-action-btn" id="touch-a">A</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sidebar / Manual -->
+        <aside class="sidebar">
+            <div class="card">
+                <h2>🎮 Game Controls</h2>
+                <table class="controls-table">
+                    <tr>
+                        <td><strong>Move Hero</strong></td>
+                        <td><span class="key-badge">▲ ▼ ◀ ▶</span> or <span class="key-badge">W A S D</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sword Slash (A)</strong></td>
+                        <td><span class="key-badge">Z</span> or <span class="key-badge">J</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Heal Potion (B)</strong></td>
+                        <td><span class="key-badge">X</span> or <span class="key-badge">K</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Start / Pause</strong></td>
+                        <td><span class="key-badge">Enter</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>USB Controller</strong></td>
+                        <td><span class="key-badge">Gamepad D-Pad & A/B</span></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>⚔️ Quest Guide</h2>
+                <ul class="feature-list">
+                    <li>🛡️ <strong>8 Dungeon Chambers</strong>: Explore interconnected chambers, catacombs, and royal vaults.</li>
+                    <li>🗝️ <strong>Keys & Locked Doors</strong>: Slay enemies and find chests to collect dungeon keys.</li>
+                    <li>🏺 <strong>Breakable Pots</strong>: Smash pots with your sword to reveal health hearts and gold coins.</li>
+                    <li>⚠️ <strong>Spike Traps & Pits</strong>: Time your steps across periodic iron spikes.</li>
+                    <li>🐉 <strong>Boss Battle</strong>: Face the Gorgon Dragon in Chamber 8 to unlock the Victory Stairs!</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>⚙️ NES Hardware Specs</h2>
+                <div class="tech-grid">
+                    <div class="tech-stat">
+                        <span>CPU Architecture</span>
+                        <strong>MOS 6502 (2A03)</strong>
+                    </div>
+                    <div class="tech-stat">
+                        <span>C Toolchain</span>
+                        <strong>cc65 / ca65 / ld65</strong>
+                    </div>
+                    <div class="tech-stat">
+                        <span>PRG ROM Size</span>
+                        <strong>32 KB (NROM-256)</strong>
+                    </div>
+                    <div class="tech-stat">
+                        <span>CHR Graphics</span>
+                        <strong>8 KB (512 Tiles)</strong>
+                    </div>
+                    <div class="tech-stat">
+                        <span>Resolution</span>
+                        <strong>256 x 240 @ 60fps</strong>
+                    </div>
+                    <div class="tech-stat">
+                        <span>Sound Channels</span>
+                        <strong>Pulse 1/2, Noise</strong>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <footer>
+        <p>Built in C for the 8-bit Nintendo Entertainment System &bull; Compiled with cc65 &bull; Playable on real hardware and emulators.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="jsnes.min.js"></script>
+    <script src="emulator.js"></script>
+</body>
+</html>

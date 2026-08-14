@@ -1,0 +1,382 @@
+:root {
+    --bg-dark: #0f111a;
+    --bg-panel: #181a24;
+    --bg-card: #202434;
+    --border-color: #2e344d;
+    --accent-red: #d32f2f;
+    --accent-gold: #fbc02d;
+    --accent-cyan: #00e5ff;
+    --text-main: #e0e6ed;
+    --text-muted: #8c97ab;
+    --nes-gray: #30343f;
+    --nes-black: #111216;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.brand-badge {
+    background-color: var(--accent-red);
+    color: #fff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.65rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 4px;
+    letter-spacing: 1px;
+}
+
+.brand h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.btn {
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.15s ease;
+    text-decoration: none;
+}
+
+.btn:hover {
+    background-color: #2a3044;
+    border-color: #3f4769;
+    color: #fff;
+}
+
+.btn-primary {
+    background-color: var(--accent-red);
+    border-color: var(--accent-red);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background-color: #b71c1c;
+    border-color: #b71c1c;
+}
+
+main {
+    flex: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 2rem;
+}
+
+@media (max-width: 1024px) {
+    main {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Emulator Console Frame */
+.console-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.nes-console-chassis {
+    background-color: var(--nes-gray);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.screen-bezel {
+    position: relative;
+    background-color: var(--nes-black);
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.9);
+    border: 2px solid #22242b;
+    width: 100%;
+    max-width: 536px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+#nes-canvas {
+    width: 100%;
+    max-width: 512px;
+    aspect-ratio: 256 / 240;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    background-color: #000;
+    border-radius: 4px;
+    display: block;
+}
+
+/* CRT Shader Scanlines */
+.scanlines-active::after {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
+    background-size: 100% 4px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.console-controls-bar {
+    margin-top: 1rem;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #4caf50;
+    box-shadow: 0 0 8px #4caf50;
+}
+
+.console-button-group {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Virtual On-Screen Gamepad for Touch */
+.touch-controller {
+    display: none;
+    margin-top: 1rem;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    background-color: var(--bg-card);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+@media (max-width: 768px) {
+    .touch-controller {
+        display: flex;
+    }
+}
+
+.touch-dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+    gap: 4px;
+}
+
+.touch-btn {
+    background-color: #2e344d;
+    border: 1px solid #4a5375;
+    border-radius: 6px;
+    color: #fff;
+    font-family: monospace;
+    font-weight: bold;
+    font-size: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+.touch-btn:active {
+    background-color: var(--accent-red);
+}
+
+.touch-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.touch-action-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: var(--accent-red);
+    color: #fff;
+    font-weight: bold;
+    font-size: 1.1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    user-select: none;
+    touch-action: manipulation;
+}
+
+.touch-action-btn:active {
+    transform: scale(0.95);
+    background-color: #b71c1c;
+}
+
+/* Side Info & Manual Panel */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.card {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1.25rem;
+}
+
+.card h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.controls-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.controls-table tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.controls-table td {
+    padding: 0.5rem 0;
+}
+
+.key-badge {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.75rem;
+    color: #fff;
+    margin-right: 0.25rem;
+}
+
+.feature-list {
+    list-style: none;
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    color: var(--text-muted);
+}
+
+.feature-list li strong {
+    color: var(--text-main);
+}
+
+.tech-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+}
+
+.tech-stat {
+    background-color: var(--bg-card);
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.tech-stat span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+}
+
+.tech-stat strong {
+    color: var(--accent-cyan);
+}
+
+footer {
+    background-color: var(--bg-panel);
+    border-top: 1px solid var(--border-color);
+    padding: 1rem 2rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: auto;
+}

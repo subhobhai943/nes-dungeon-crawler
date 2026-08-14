@@ -1,0 +1,12 @@
+# Build intermediate objects and assembly dumps
+src/*.s
+src/*.o
+crt0.o
+*.map
+.DS_Store
+
+# Temporary files
+__pycache__/
+*.pyc
+*.swp
+*~
