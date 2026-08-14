@@ -151,7 +151,7 @@ static void check_sword_hit(void) {
 }
 
 void player_update(void) {
-    unsigned char pad = pad_poll(0);
+    unsigned char pad = pad_state(0);
     unsigned char pad_new = pad_trigger(0);
     unsigned char new_x = hero.x;
     unsigned char new_y = hero.y;

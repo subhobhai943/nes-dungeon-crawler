@@ -57,6 +57,8 @@ void __fastcall__ oam_meta_spr(unsigned char x, unsigned char y, const unsigned 
 
 // Controllers
 unsigned char __fastcall__ pad_poll(unsigned char pad);
+unsigned char __fastcall__ pad_state_get(unsigned char pad);
+#define pad_state(pad) pad_state_get(pad)
 unsigned char __fastcall__ pad_trigger(unsigned char pad);
 
 // APU Sound & Music

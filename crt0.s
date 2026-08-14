@@ -5,7 +5,7 @@
 .export _exit, __STARTUP__:absolute = 1
 .export _ppu_off, _ppu_on_all, _ppu_wait_nmi, _vram_adr, _vram_put, _vram_fill, _vram_write
 .export _pal_bg, _pal_spr, _pal_col, _pal_clear, _oam_clear, _oam_spr, _oam_meta_spr
-.export _pad_poll, _pad_trigger, _scroll, _set_vram_update, _flush_vram_update
+.export _pad_poll, _pad_state_get, _pad_trigger, _scroll, _set_vram_update, _flush_vram_update
 .export _apu_init, _sfx_play, _music_step
 .exportzp _nmi_counter, _pad_state, _pad_state_prev, _pad_new
 
@@ -567,11 +567,14 @@ _pad_poll:
     lda #0
     sta JOYPAD1
 
+    lda #0
+    sta tmp1
+
     ldy #8
 pad_read_loop:
-    lda JOYPAD1, x
-    lsr a
-    ror tmp1
+    lda JOYPAD1, x          ; Bit 0 has button state
+    lsr a                   ; Shift bit 0 into Carry
+    rol tmp1                ; Shift Carry into tmp1 from LSB to MSB
     dey
     bne pad_read_loop
 
@@ -584,6 +587,13 @@ pad_read_loop:
     and _pad_state, x
     sta _pad_new, x
 
+    lda _pad_state, x
+    ldx #0
+    rts
+
+; unsigned char pad_state(unsigned char pad);
+_pad_state_get:
+    tax
     lda _pad_state, x
     ldx #0
     rts

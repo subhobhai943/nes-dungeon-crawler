@@ -122,6 +122,7 @@ void main(void) {
         audio_update_frame();
         state_frame_counter++;
 
+        pad_poll(0);
         pad_new = pad_trigger(0);
 
         // --------------------------------------------------------------------

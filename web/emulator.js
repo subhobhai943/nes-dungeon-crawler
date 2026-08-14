@@ -78,6 +78,7 @@ class NESRunner {
             'KeyX': [1, jsnes.Controller.BUTTON_B],
             'KeyK': [1, jsnes.Controller.BUTTON_B],
             'Enter': [1, jsnes.Controller.BUTTON_START],
+            'Space': [1, jsnes.Controller.BUTTON_START],
             'ShiftRight': [1, jsnes.Controller.BUTTON_SELECT],
             'ShiftLeft': [1, jsnes.Controller.BUTTON_SELECT],
         };
