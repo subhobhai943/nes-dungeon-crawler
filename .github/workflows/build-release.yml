@@ -73,7 +73,7 @@ jobs:
   release:
     name: Create GitHub Release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
 
     steps:
@@ -85,12 +85,23 @@ jobs:
         with:
           name: dungeon_crawler_nes_rom
 
-      - name: Create GitHub Release with .nes ROM
+      - name: Determine Tag & Release Name
+        id: release_info
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            echo "tag=${{ github.ref_name }}" >> $GITHUB_OUTPUT
+            echo "title=Shadows of the Labyrinth ${{ github.ref_name }}" >> $GITHUB_OUTPUT
+          else
+            echo "tag=v1.0.0" >> $GITHUB_OUTPUT
+            echo "title=Shadows of the Labyrinth NES (v1.0.0 Release)" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Publish GitHub Release with .nes ROM
         uses: softprops/action-gh-release@v2
         with:
           files: dungeon_crawler.nes
-          tag_name: ${{ github.ref_name || 'v1.0.0' }}
-          name: "Shadows of the Labyrinth NES Release ${{ github.ref_name || 'v1.0.0' }}"
+          tag_name: ${{ steps.release_info.outputs.tag }}
+          name: ${{ steps.release_info.outputs.title }}
           body: |
             ## 🗡️ Shadows of the Labyrinth - 8-Bit NES Action RPG
 
