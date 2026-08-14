@@ -266,13 +266,13 @@ void dungeon_render_hud(void) {
     // Row 1: Status items
     vram_adr(NTADR_A(0, 1));
     vram_put(0x83);
-    for (i = 1; i < 31; i++) vram_put(0x00);
+    for (i = 1; i < 31; i++) vram_put(' ');
     vram_put(0x84);
 
     // Row 2: Status text
     vram_adr(NTADR_A(0, 2));
     vram_put(0x83);
-    for (i = 1; i < 31; i++) vram_put(0x00);
+    for (i = 1; i < 31; i++) vram_put(' ');
     vram_put(0x84);
 
     // Bottom border of HUD

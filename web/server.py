@@ -17,6 +17,18 @@ class NESHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=WEB_DIR, **kwargs)
 
+    def do_HEAD(self):
+        if self.path in ('/dungeon_crawler.nes', '/game.nes'):
+            rom_path = os.path.join(BASE_DIR, 'dungeon_crawler.nes')
+            if os.path.exists(rom_path):
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/octet-stream')
+                self.send_header('Content-Length', str(os.path.getsize(rom_path)))
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                return
+        return super().do_HEAD()
+
     def do_GET(self):
         # Allow serving dungeon_crawler.nes directly from root project folder
         if self.path in ('/dungeon_crawler.nes', '/game.nes'):

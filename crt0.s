@@ -177,8 +177,8 @@ copy_data_done:
     lda #>($0800)
     sta sp+1
 
-    ; Initialize PPU control defaults
-    lda #%10010000          ; NMI on, BG at $0000, SPR at $1000
+    ; Initialize PPU control defaults: NMI on, BG at $0000, SPR at $1000
+    lda #%10001000          ; NMI on, BG at $0000 (bit 4=0), SPR at $1000 (bit 3=1)
     sta _ppu_ctrl_val
     sta PPU_CTRL
     lda #%00011110          ; Enable BG & SPR, show left 8px
@@ -217,6 +217,7 @@ nmi:
     ; 2. Palette transfer if updated
     lda _pal_update_flag
     beq check_vram_buf
+    bit PPU_STATUS
     lda #$3F
     sta PPU_ADDR
     lda #$00
@@ -260,6 +261,7 @@ vram_buf_bytes:
 
     ; 4. Restore scroll and PPU CTRL
 nmi_apply_scroll:
+    bit PPU_STATUS          ; Reset write flip-flop latch
     lda _ppu_ctrl_val
     sta PPU_CTRL
     lda _ppu_mask_val
@@ -328,8 +330,9 @@ _scroll:
 
 ; void vram_adr(unsigned int adr);
 _vram_adr:
-    sta PPU_ADDR            ; Low byte
-    stx PPU_ADDR            ; High byte (cc65 passes hi in X, lo in A)
+    bit PPU_STATUS          ; Reset write flip-flop
+    stx PPU_ADDR            ; High byte FIRST!
+    sta PPU_ADDR            ; Low byte SECOND!
     rts
 
 ; void vram_put(unsigned char val);
@@ -339,12 +342,12 @@ _vram_put:
 
 ; void vram_fill(unsigned char val, unsigned int count);
 _vram_fill:
-    sta ptr1                ; value
-    jsr popax
-    sta ptr2                ; count lo
-    stx ptr2+1              ; count hi
-    ldy ptr2
-    ldx ptr2+1
+    sta ptr2                ; count lo (passed in A)
+    stx ptr2+1              ; count hi (passed in X)
+    jsr popa                ; val (passed on stack)
+    sta ptr1                ; val
+    ldy ptr2                ; count lo
+    ldx ptr2+1              ; count hi
     beq fill_partial
 fill_page:
     lda ptr1

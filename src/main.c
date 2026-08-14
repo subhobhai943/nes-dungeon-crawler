@@ -30,6 +30,12 @@ static const unsigned char PALETTE_SPR[16] = {
     0x0F, 0x06, 0x16, 0x27  // Spr 3 (Boss): Crimson Maroon, Flame Orange, Dark Scales
 };
 
+static void clear_screen(void) {
+    vram_adr(0x2000);
+    vram_fill(' ', 960); // Fill tile nametable with blank spaces
+    vram_fill(0x00, 64); // Fill attribute table with palette 0
+}
+
 static void vram_print_centered(unsigned char y, const char *str) {
     unsigned char len = 0;
     const char *p = str;
@@ -42,14 +48,13 @@ static void vram_print_centered(unsigned char y, const char *str) {
 
 static void show_title_screen(void) {
     ppu_off();
-    vram_adr(0x2000);
-    vram_fill(0x00, 1024); // Clear nametable
+    clear_screen();
 
     // Title Screen Layout
-    vram_print_centered(4,  "================================");
+    vram_print_centered(4,  "--------------------------------");
     vram_print_centered(6,  "SHADOWS OF THE LABYRINTH");
     vram_print_centered(8,  "8-BIT NES ACTION RPG");
-    vram_print_centered(10, "================================");
+    vram_print_centered(10, "--------------------------------");
 
     vram_print_centered(14, "PRESS START TO EMBARK");
 
@@ -65,10 +70,9 @@ static void show_title_screen(void) {
 
 static void show_gameover_screen(void) {
     ppu_off();
-    vram_adr(0x2000);
-    vram_fill(0x00, 1024);
+    clear_screen();
 
-    vram_print_centered(8,  "*** GAME OVER ***");
+    vram_print_centered(8,  "--- GAME OVER ---");
     vram_print_centered(12, "YOUR QUEST ENDED IN RUINS");
     vram_print_centered(14, "THE LABYRINTH CLAIMS ALL");
     vram_print_centered(20, "PRESS START TO RETRY");
@@ -79,10 +83,9 @@ static void show_gameover_screen(void) {
 
 static void show_victory_screen(void) {
     ppu_off();
-    vram_adr(0x2000);
-    vram_fill(0x00, 1024);
+    clear_screen();
 
-    vram_print_centered(6,  "*** VICTORY ACHIEVED! ***");
+    vram_print_centered(6,  "--- VICTORY ACHIEVED! ---");
     vram_print_centered(9,  "THE GORGON DRAGON IS SLAIN");
     vram_print_centered(11, "PEACE RETURNS TO THE REALM");
     vram_print_centered(15, "CONGRATULATIONS HERO!");
@@ -95,6 +98,7 @@ static void show_victory_screen(void) {
 
 static void start_new_game(void) {
     ppu_off();
+    clear_screen();
     player_init();
     dungeon_init();
     dungeon_render_hud();
