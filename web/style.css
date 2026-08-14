@@ -42,7 +42,15 @@ header {
 .brand {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 1rem;
+}
+
+.brand-logo-img {
+    height: 48px;
+    width: auto;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--border-color);
 }
 
 .brand-badge {

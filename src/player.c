@@ -6,17 +6,15 @@
 
 Player hero;
 
-// Metasprite definitions for Player Hero (16x16: [dx, dy, tile, attr])
-// Facing DOWN - Stand
+// Metasprites: Facing DOWN
 static const unsigned char HERO_DOWN_STAND[] = {
     0, 0, 0x00, 0,
     8, 0, 0x01, 0,
     0, 8, 0x02, 0,
     8, 8, 0x03, 0,
-    0, 0x80 // Terminator
+    0, 0x80
 };
 
-// Facing DOWN - Walk
 static const unsigned char HERO_DOWN_WALK[] = {
     0, 0, 0x04, 0,
     8, 0, 0x05, 0,
@@ -25,7 +23,7 @@ static const unsigned char HERO_DOWN_WALK[] = {
     0, 0x80
 };
 
-// Facing UP - Stand / Walk
+// Facing UP
 static const unsigned char HERO_UP_STAND[] = {
     0, 0, 0x08, 0,
     8, 0, 0x09, 0,
@@ -34,7 +32,7 @@ static const unsigned char HERO_UP_STAND[] = {
     0, 0x80
 };
 
-// Facing RIGHT - Stand / Walk
+// Facing RIGHT
 static const unsigned char HERO_RIGHT_STAND[] = {
     0, 0, 0x0C, 0,
     8, 0, 0x0D, 0,
@@ -43,7 +41,7 @@ static const unsigned char HERO_RIGHT_STAND[] = {
     0, 0x80
 };
 
-// Facing LEFT - Stand / Walk (Flipped horizontally)
+// Facing LEFT
 static const unsigned char HERO_LEFT_STAND[] = {
     0, 0, 0x0D, OAM_FLIP_H,
     8, 0, 0x0C, OAM_FLIP_H,
@@ -69,7 +67,37 @@ void player_init(void) {
     hero.knockback_x = 0;
     hero.knockback_y = 0;
     hero.potions = 1;
-    hero.has_boss_key = 0;
+
+    hero.weapon_tier = WEAPON_IRON_SWORD;
+    hero.armor_tier = ARMOR_RECRUIT_TUNIC;
+    hero.has_swift_boots = 0;
+    hero.has_valor_token = 0;
+    hero.has_shield_token = 0;
+
+    hero.beam_active = 0;
+    hero.beam_timer = 0;
+    
+    player_update_palette();
+}
+
+void player_update_palette(void) {
+    // Dynamic outfit color palette swapping for Sprite 0
+    if (hero.armor_tier == ARMOR_DRAGON_GOLD) {
+        // Radiant Gold & White
+        pal_col(16 + 1, 0x17); // Gold / Brown
+        pal_col(16 + 2, 0x27); // Bright Gold
+        pal_col(16 + 3, 0x30); // White
+    } else if (hero.armor_tier == ARMOR_PALADIN_STEEL) {
+        // Paladin Royal Blue & Silver
+        pal_col(16 + 1, 0x12); // Deep Blue
+        pal_col(16 + 2, 0x21); // Sky Blue
+        pal_col(16 + 3, 0x30); // White Steel
+    } else {
+        // Recruit Crimson Knight
+        pal_col(16 + 1, 0x16); // Red
+        pal_col(16 + 2, 0x28); // Gold/Skin
+        pal_col(16 + 3, 0x30); // White Steel
+    }
 }
 
 static unsigned char is_walkable(unsigned char px, unsigned char py) {
@@ -78,14 +106,12 @@ static unsigned char is_walkable(unsigned char px, unsigned char py) {
         return 1;
     }
     if (tile == TILE_DOOR_LOCKED) {
-        // Try unlocking door
         dungeon_unlock_door(px >> 4, (py - 32) >> 4);
     }
     return 0;
 }
 
 static unsigned char can_move_to(unsigned char new_x, unsigned char new_y) {
-    // Check 4 bounding box corners of the player (12x12 hitbox inside 16x16 sprite)
     if (!is_walkable(new_x + 2, new_y + 4)) return 0;
     if (!is_walkable(new_x + 13, new_y + 4)) return 0;
     if (!is_walkable(new_x + 2, new_y + 15)) return 0;
@@ -93,13 +119,23 @@ static unsigned char can_move_to(unsigned char new_x, unsigned char new_y) {
     return 1;
 }
 
+static void spawn_sword_beam(void) {
+    if (hero.beam_active) return;
+    hero.beam_active = 1;
+    hero.beam_dir = hero.dir;
+    hero.beam_x = hero.x + 4;
+    hero.beam_y = hero.y + 4;
+    hero.beam_timer = 50;
+    sfx_play(SFX_COIN, 1);
+}
+
 static void check_sword_hit(void) {
     unsigned char hx = hero.x;
     unsigned char hy = hero.y;
     unsigned char hw = 16, hh = 16;
+    unsigned char dmg = 1 + hero.weapon_tier;
     unsigned char i;
 
-    // Expand hitbox based on slash direction
     if (hero.dir == DIR_DOWN) {
         hy += 12; hh = 16;
     } else if (hero.dir == DIR_UP) {
@@ -110,7 +146,7 @@ static void check_sword_hit(void) {
         hx += 12; hw = 16;
     }
 
-    // Check hit against breakable pots and chests in front
+    // Pots & chests
     {
         unsigned char check_px = hx + 8;
         unsigned char check_py = hy + 8;
@@ -120,32 +156,34 @@ static void check_sword_hit(void) {
         dungeon_open_chest(col, row);
     }
 
-    // Check hit against normal enemies
+    // Enemies
     for (i = 0; i < MAX_ENEMIES; i++) {
         if (!enemies[i].active || enemies[i].hurt_timer > 0) continue;
         if (hx + hw >= enemies[i].x && hx <= enemies[i].x + 14 &&
             hy + hh >= enemies[i].y && hy <= enemies[i].y + 14) {
-            // Hit enemy!
-            if (enemies[i].hp <= 1) {
+            
+            if (enemies[i].hp <= dmg) {
                 enemies[i].hp = 0;
                 enemies[i].active = 0;
                 sfx_play(SFX_ENEMY_HIT, 3);
-                // Drop items (coins/hearts)
+                // Drop coin or heart
                 item_drop_spawn(enemies[i].x + 2, enemies[i].y + 2, ((i + hero.x) & 1) ? DROP_COIN : DROP_HEART);
-                player_add_gold(25);
+                player_add_gold(25 * (current_floor + 1));
             } else {
-                enemies[i].hp--;
+                enemies[i].hp -= dmg;
                 enemies[i].hurt_timer = 15;
                 sfx_play(SFX_ENEMY_HIT, 3);
             }
         }
     }
 
-    // Check hit against Boss
+    // Boss
     if (dungeon_boss.active && dungeon_boss.hurt_timer == 0) {
-        if (hx + hw >= dungeon_boss.x && hx <= dungeon_boss.x + 30 &&
-            hy + hh >= dungeon_boss.y && hy <= dungeon_boss.y + 30) {
-            boss_take_damage(1);
+        unsigned char bw = (dungeon_boss.type == BOSS_SKELETON_KING) ? 16 : 30;
+        unsigned char bh = (dungeon_boss.type == BOSS_SKELETON_KING) ? 16 : 30;
+        if (hx + hw >= dungeon_boss.x && hx <= dungeon_boss.x + bw &&
+            hy + hh >= dungeon_boss.y && hy <= dungeon_boss.y + bh) {
+            boss_take_damage(dmg);
         }
     }
 }
@@ -155,9 +193,10 @@ void player_update(void) {
     unsigned char pad_new = pad_trigger(0);
     unsigned char new_x = hero.x;
     unsigned char new_y = hero.y;
-    unsigned char speed = 1;
+    unsigned char speed = hero.has_swift_boots ? 2 : 1;
+    unsigned char i;
 
-    // Handle knockback if active
+    // Knockback
     if (hero.knockback_x != 0 || hero.knockback_y != 0) {
         if (can_move_to(hero.x + hero.knockback_x, hero.y + hero.knockback_y)) {
             hero.x += hero.knockback_x;
@@ -167,19 +206,58 @@ void player_update(void) {
         hero.knockback_y = 0;
     }
 
-    // Invulnerability flashing countdown
     if (hero.invulnerable > 0) {
         hero.invulnerable--;
     }
 
-    // Attack timer update
+    // Sword Beam Movement
+    if (hero.beam_active) {
+        if (hero.beam_dir == DIR_DOWN) hero.beam_y += 3;
+        else if (hero.beam_dir == DIR_UP) hero.beam_y = (hero.beam_y > 3) ? hero.beam_y - 3 : 0;
+        else if (hero.beam_dir == DIR_LEFT) hero.beam_x = (hero.beam_x > 3) ? hero.beam_x - 3 : 0;
+        else if (hero.beam_dir == DIR_RIGHT) hero.beam_x += 3;
+
+        hero.beam_timer--;
+        if (hero.beam_timer == 0 || hero.beam_x < 8 || hero.beam_x > 240 || hero.beam_y < 36 || hero.beam_y > 216) {
+            hero.beam_active = 0;
+        } else {
+            // Beam hits enemies
+            for (i = 0; i < MAX_ENEMIES; i++) {
+                if (!enemies[i].active || enemies[i].hurt_timer > 0) continue;
+                if (hero.beam_x + 8 >= enemies[i].x && hero.beam_x <= enemies[i].x + 12 &&
+                    hero.beam_y + 8 >= enemies[i].y && hero.beam_y <= enemies[i].y + 12) {
+                    enemies[i].hp = (enemies[i].hp > 2) ? enemies[i].hp - 2 : 0;
+                    if (enemies[i].hp == 0) {
+                        enemies[i].active = 0;
+                        item_drop_spawn(enemies[i].x, enemies[i].y, DROP_COIN);
+                    }
+                    enemies[i].hurt_timer = 12;
+                    sfx_play(SFX_ENEMY_HIT, 3);
+                    hero.beam_active = 0;
+                    break;
+                }
+            }
+            // Beam hits Boss
+            if (dungeon_boss.active && dungeon_boss.hurt_timer == 0 && hero.beam_active) {
+                unsigned char bw = (dungeon_boss.type == BOSS_SKELETON_KING) ? 16 : 30;
+                unsigned char bh = (dungeon_boss.type == BOSS_SKELETON_KING) ? 16 : 30;
+                if (hero.beam_x + 8 >= dungeon_boss.x && hero.beam_x <= dungeon_boss.x + bw &&
+                    hero.beam_y + 8 >= dungeon_boss.y && hero.beam_y <= dungeon_boss.y + bh) {
+                    boss_take_damage(2);
+                    hero.beam_active = 0;
+                }
+            }
+        }
+    }
+
+    // Attacking state
     if (hero.is_attacking) {
         hero.attack_timer--;
         check_sword_hit();
         if (hero.attack_timer == 0) {
             hero.is_attacking = 0;
         }
-        return; // Cannot move while swinging sword
+        return;
     }
 
     // Button A: Sword Attack
@@ -188,6 +266,12 @@ void player_update(void) {
         hero.attack_timer = 10;
         sfx_play(SFX_SWORD_SLASH, 3);
         check_sword_hit();
+
+        // Shoot sword beam if Silver Blade at full HP, or Flame Excalibur always!
+        if ((hero.weapon_tier == WEAPON_SILVER_BLADE && hero.hp == hero.max_hp) ||
+            (hero.weapon_tier == WEAPON_FLAME_EXCALIBUR)) {
+            spawn_sword_beam();
+        }
         return;
     }
 
@@ -196,7 +280,7 @@ void player_update(void) {
         player_use_potion();
     }
 
-    // Directional Movement
+    // Movement D-Pad
     hero.is_moving = 0;
     if (pad & PAD_UP) {
         hero.dir = DIR_UP;
@@ -218,7 +302,6 @@ void player_update(void) {
         if (new_x < 236) new_x += speed;
     }
 
-    // Apply movement with collision
     if (hero.is_moving) {
         if (can_move_to(new_x, hero.y)) {
             hero.x = new_x;
@@ -234,22 +317,20 @@ void player_update(void) {
         }
     }
 
-    // Check Spike Trap Damage under player
-    if (spike_state == 1 && hero.invulnerable == 0) {
+    // Spike Trap Check (Dragon Armor is immune!)
+    if (spike_state == 1 && hero.invulnerable == 0 && hero.armor_tier < ARMOR_DRAGON_GOLD) {
         unsigned char tile = dungeon_get_tile_at_pixel(hero.x + 8, hero.y + 12);
         if (tile == TILE_SPIKES) {
             player_take_damage(1, hero.x, hero.y);
         }
     }
 
-    // Check Room Transitions at edges
+    // Seamless Room Transitions:
     // North Door
     if (hero.y <= 33) {
-        if (current_room_id == 0) dungeon_load_room(2);
-        else if (current_room_id == 1) dungeon_load_room(3);
+        if (current_room_id == 1) dungeon_load_room(3);
         else if (current_room_id == 2) dungeon_load_room(0);
         else if (current_room_id == 4) dungeon_load_room(5);
-        else if (current_room_id == 6) dungeon_load_room(7); // Boss room!
         hero.y = 195;
     }
     // South Door
@@ -257,15 +338,13 @@ void player_update(void) {
         if (current_room_id == 0) dungeon_load_room(2);
         else if (current_room_id == 3) dungeon_load_room(1);
         else if (current_room_id == 5) dungeon_load_room(4);
-        else if (current_room_id == 7) dungeon_load_room(6);
         hero.y = 40;
     }
     // West Door
     else if (hero.x <= 8) {
         if (current_room_id == 1) dungeon_load_room(0);
-        else if (current_room_id == 3) dungeon_load_room(5);
         else if (current_room_id == 4) dungeon_load_room(2);
-        else if (current_room_id == 5) dungeon_load_room(6);
+        else if (current_room_id == 3) dungeon_load_room(5);
         hero.x = 224;
     }
     // East Door
@@ -273,7 +352,6 @@ void player_update(void) {
         if (current_room_id == 0) dungeon_load_room(1);
         else if (current_room_id == 2) dungeon_load_room(4);
         else if (current_room_id == 5) dungeon_load_room(3);
-        else if (current_room_id == 6) dungeon_load_room(5);
         hero.x = 16;
     }
 }
@@ -281,7 +359,6 @@ void player_update(void) {
 void player_render(void) {
     const unsigned char *metaspr = HERO_DOWN_STAND;
 
-    // Invulnerability blinking (skip drawing every 2nd frame)
     if (hero.invulnerable > 0 && (hero.invulnerable & 2)) {
         return;
     }
@@ -298,26 +375,43 @@ void player_render(void) {
 
     oam_meta_spr(hero.x, hero.y, metaspr);
 
-    // Draw Sword Slash Sprite when attacking
+    // Sword Slash Attack Animation
     if (hero.is_attacking) {
         if (hero.dir == DIR_DOWN) {
-            oam_spr(hero.x + 4, hero.y + 14, 0x12, 0); // Vertical sword pointing down
-            oam_spr(hero.x + 4, hero.y + 18, 0x11, 0); // Slash wave
+            oam_spr(hero.x + 4, hero.y + 14, 0x12, 0);
+            oam_spr(hero.x + 4, hero.y + 18, 0x11, 0);
         } else if (hero.dir == DIR_UP) {
-            oam_spr(hero.x + 4, hero.y - 10, 0x13, 0); // Vertical sword pointing up
+            oam_spr(hero.x + 4, hero.y - 10, 0x13, 0);
             oam_spr(hero.x + 4, hero.y - 14, 0x11, 0);
         } else if (hero.dir == DIR_RIGHT) {
-            oam_spr(hero.x + 14, hero.y + 4, 0x10, 0); // Horizontal sword
+            oam_spr(hero.x + 14, hero.y + 4, 0x10, 0);
             oam_spr(hero.x + 18, hero.y + 4, 0x11, 0);
         } else if (hero.dir == DIR_LEFT) {
             oam_spr(hero.x - 10, hero.y + 4, 0x10, OAM_FLIP_H);
             oam_spr(hero.x - 14, hero.y + 4, 0x11, OAM_FLIP_H);
         }
     }
+
+    // Sword Beam Rendering
+    if (hero.beam_active) {
+        oam_spr(hero.beam_x, hero.beam_y, 0x14, 0);
+    }
 }
 
 void player_take_damage(unsigned char dmg, unsigned char source_x, unsigned char source_y) {
     if (hero.invulnerable > 0) return;
+
+    // Armor damage reduction
+    if (hero.armor_tier == ARMOR_DRAGON_GOLD && dmg > 2) {
+        dmg -= 2;
+    } else if (hero.armor_tier == ARMOR_PALADIN_STEEL && dmg > 1) {
+        dmg -= 1;
+    } else if (hero.armor_tier >= ARMOR_PALADIN_STEEL && dmg == 1) {
+        // Small 50% chance block
+        if ((hero.x + hero.y) & 1) dmg = 0;
+    }
+
+    if (dmg == 0) return;
 
     if (hero.hp <= dmg) {
         hero.hp = 0;
@@ -325,10 +419,9 @@ void player_take_damage(unsigned char dmg, unsigned char source_x, unsigned char
         hero.hp -= dmg;
     }
 
-    hero.invulnerable = 30; // 0.5 sec invulnerability
+    hero.invulnerable = 30;
     sfx_play(SFX_HERO_HURT, 3);
 
-    // Calculate knockback away from source
     if (hero.x < source_x) hero.knockback_x = -4;
     else if (hero.x > source_x) hero.knockback_x = 4;
     else hero.knockback_x = 0;
@@ -360,4 +453,15 @@ void player_use_potion(void) {
         hero.hp = hero.max_hp;
         sfx_play(SFX_KEY_CHEST, 0);
     }
+}
+
+void player_equip_weapon(unsigned char tier) {
+    hero.weapon_tier = tier;
+    sfx_play(SFX_DOOR_UNLOCK, 0);
+}
+
+void player_equip_armor(unsigned char tier) {
+    hero.armor_tier = tier;
+    player_update_palette();
+    sfx_play(SFX_DOOR_UNLOCK, 0);
 }

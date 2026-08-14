@@ -1,51 +1,48 @@
-# Shadows of the Labyrinth - 8-Bit NES Action RPG
+<div align="center">
 
-An authentic 8-bit Action RPG / Dungeon Crawler written in **C language** for the original **Nintendo Entertainment System (NES / Famicom)** with the MOS 6502 (Ricoh 2A03) architecture.
+![Shadows of the Labyrinth](web/logo.jpg)
 
-```
-  ____  _               _                            __   _   _            _      
- / ___|| |__   __ _  __| | _____      _____    ___  / _| | |_| |__   ___  | |    __ _ 
- \___ \| '_ \ / _` |/ _` |/ _ \ \ /\ / / __|  / _ \| |_  | __| '_ \ / _ \ | |   / _` |
-  ___) | | | | (_| | (_| | (_) \ V  V /\__ \ | (_) |  _| | |_| | | |  __/ | |__| (_| |
- |____/|_| |_|\__,_|\__,_|\___/ \_/\_/ |___/  \___/|_|    \__|_| |_|\___| |_____\__,_|
-                                                                                       
-           8 - B I T   N E S   A C T I O N   R P G   I N   C   L A N G U A G E
-```
+# 🗡️ Shadows of the Labyrinth (v1.0.1)
+### Authentic 8-Bit Action RPG written in C for the Nintendo Entertainment System (NES / Famicom)
+
+[![Build & Release NES ROM](https://github.com/subhobhai943/nes-dungeon-crawler/actions/workflows/build-release.yml/badge.svg)](https://github.com/subhobhai943/nes-dungeon-crawler/actions)
+[![Latest Release](https://img.shields.io/github/v/release/subhobhai943/nes-dungeon-crawler?color=gold&label=NES%20ROM)](https://github.com/subhobhai943/nes-dungeon-crawler/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+</div>
 
 ---
 
-## 🗡️ Game Features
+## 📖 Story & Prologue
+*The ancient Kingdom of Valoria has fallen into darkness. The Gorgon Shadow Dragon has locked the realm's sacred relics deep within three perilous labyrinths. Brave champion, take up thy blade, venture into the depths, unlock legendary equipment, and vanquish the Shadow Dragon!*
 
-- **Hero Knight Mechanics**:
-  - 4-directional animated walk cycles and sword slash attacks.
-  - Active sword hitbox with sound effects and collision against monsters, breakable pots, and chests.
-  - Life Hearts HP system, invulnerability flashing frames, and damage knockback physics.
-  - Secondary potion item usage restoring full health.
-- **8 Interconnected Dungeon Chambers**:
-  - *Chamber 0: Entrance Hall* (tutorial with slimes and breakable pots)
-  - *Chamber 1: Ancient Armory* (patrolling skeletons, chest with Golden Key)
-  - *Chamber 2: Trap Gauntlet* (timed periodic spike traps and skeleton guards)
-  - *Chamber 3: Crypt of Shadows* (dark warlock knight and secret chest)
-  - *Chamber 4: Sunken Catacombs* (abyss channels and water hazards)
-  - *Chamber 5: Royal Treasure Vault* (locked doors, gems, and multi-chest loot)
-  - *Chamber 6: Dragon's Antechamber* (elite guards guarding the boss gateway)
-  - *Chamber 7: Lair of the Gorgon Dragon* (multi-phase epic boss battle)
-- **Enemy AI & Combat**:
-  - **Green Slimes**: Bouncing jelly AI that squishes and leaps towards the player.
-  - **Skeleton Warriors**: Corridor patrols with aggressive straight-axis charging.
-  - **Dark Knights / Warlocks**: Heavy armor and ranged magic fireball attacks.
-  - **Gorgon Dragon Boss**: 32x32 multi-tile boss with 3 combat phases (3-way fireball spread, swoop attacks, enraged mode) and defeat sequence that unlocks the Victory Staircase!
-- **Interactive Environment**:
-  - Breakable ceramic pots dropping hearts and coins.
-  - Locked iron doors requiring keys collected in dungeons.
-  - Timed spike traps that alternate every second.
-  - Treasure chests containing keys, rubies, and healing potions.
-- **Chiptune Audio Engine**:
-  - Multi-track background music for Title, Dungeon, Boss Fight, Victory, and Game Over.
-  - Hardware APU sound effects for sword swooshes, monster hurt, hero damage, coin jingles, key pickup, and dragon roars.
-- **Built-in HTML5 Web Player**:
-  - Instant in-browser gameplay with keyboard, USB controller (Gamepad API), and on-screen touch controls.
-  - Optional CRT scanline shader filter toggle.
+---
+
+## 🌟 What's New in v1.0.1
+
+- 🏰 **3 Multi-Biome Dungeon Floors (18 Chambers Total)**:
+  - **Floor 1: The Forsaken Crypts** (Slate Stone Theme) — Slimes, patrolling Skeletons, Bats.
+  - **Floor 2: The Magma Catacombs** (Fiery Lava Theme) — Lava streams, Crawling Ghouls, Fire Demons.
+  - **Floor 3: Dragon's Sanctum & Citadel** (Obsidian & Royal Gold Theme) — Armored Dark Knights, spike fields, magic gates.
+- 👹 **3 Epic Boss Battles**:
+  - **Boss 1: The Skeleton King** (Teleports, throws bone scythes, summons skeleton guards).
+  - **Boss 2: The Magma Golem** (Earthquake stomps, rolls dual magma boulders).
+  - **Boss 3: The Gorgon Shadow Dragon** (Multi-phase boss with 3-way fire breath, swoops, enrage mode).
+- ⚔️ **Weapons & Equipment Tiers**:
+  - `Iron Sword` (Base Atk: 1)
+  - `Silver Blade` (Atk: 2, shoots magical **Sword Beam waves** at full HP!)
+  - `Flame Excalibur` (Atk: 3, shoots fiery piercing sword beams on every slash!)
+- 🛡️ **Hero Armor & Outfits** (Dynamic Sprite Palette Swapping):
+  - `Crimson Recruit Tunic` (Base defense)
+  - `Paladin Steel Blue Armor` (Cuts incoming damage, 50% block chance)
+  - `Radiant Gold Dragon Armor` (Maximum defense + total immunity to spike traps!)
+- 🧲 **Collectible Relics & Tokens**:
+  - `Swift Winged Boots` (Doubles hero movement speed!)
+  - `Sacred Token of Valor` (Expands maximum life to 4 full hearts / 8 HP!)
+  - `Magic Shield` (Deflects frontal projectile fireballs!)
+- 📜 **Cinematic Cutscenes & Pause Inventory Screen**:
+  - Interactive **Hero Inventory Menu** accessible at any time by pressing **`START` / `Enter`**.
+  - Prologue story crawl, Floor transition fanfares, and Victory celebration ending with quest stats!
 
 ---
 
@@ -54,83 +51,94 @@ An authentic 8-bit Action RPG / Dungeon Crawler written in **C language** for th
 | Action | Keyboard | Alternative | Gamepad (USB / Retro) |
 | :--- | :--- | :--- | :--- |
 | **Move Hero** | `▲` `▼` `◀` `▶` | `W` `A` `S` `D` | D-Pad / Left Analog Stick |
-| **Sword Slash (A)** | `Z` | `J` | Button A / 0 |
+| **Sword Slash (A)** | `Z` / `Space` | `J` | Button A / 0 |
 | **Use Potion (B)** | `X` | `K` | Button B / 1 |
-| **Start / Pause** | `Enter` | `Enter` | Button Start / 9 |
+| **Inventory / Pause (Start)** | `Enter` | `Enter` | Button Start / 9 |
 | **Select** | `Right Shift` | `Left Shift` | Button Select / 8 |
 
 ---
 
-## 🛠️ Technical Architecture
+## 🛠️ Technical Specifications
 
 | Component | Specification |
 | :--- | :--- |
-| **Target Platform** | Nintendo Entertainment System (NTSC / PAL) |
-| **CPU Architecture** | MOS 6502 (Ricoh 2A03 @ 1.79 MHz) |
+| **Target Platform** | Nintendo Entertainment System (NES / Famicom) |
+| **CPU Architecture** | MOS 6502 (Ricoh 2A03 @ 1.79 MHz NTSC) |
 | **Cartridge Mapper** | Mapper 0 (NROM-256) |
 | **PRG ROM** | 32 KB ($8000 - $FFFF) |
-| **CHR ROM** | 8 KB Pattern Tables (512 8x8 Tiles) |
+| **CHR ROM** | 8 KB Pattern Tables (512 8x8 Tiles in Assembly) |
 | **Internal RAM** | 2 KB ($0000 - $07FF) |
-| **OAM Sprites** | 64 hardware sprites updated via $4014 DMA |
-| **PPU Resolution** | 256 x 240 @ 60 Hz NMI |
-| **C Compiler** | `cc65` 6502 C compiler + `ca65` assembler + `ld65` linker |
+| **OAM Sprites** | 64 hardware sprites updated via $4014 OAM-DMA |
+| **PPU Resolution** | 256 x 240 @ 60 Hz NMI Synchronized |
+| **C Toolchain** | `cc65` compiler suite (`cc65`, `ca65`, `ld65`) |
 
 ---
 
-## 📁 Project Structure
+## 📁 Repository Structure
 
 ```
 nes-dungeon-crawler/
-├── Makefile                # Automated build pipeline for ROM and web runner
-├── nes.cfg                 # Linker memory map (NROM-256 32KB PRG / 8KB CHR)
-├── crt0.s                  # 6502 assembly startup, NMI VBlank handler, APU driver
+├── Makefile                    # Automated compilation script for ROM and tools
+├── nes.cfg                     # Linker configuration memory layout for NROM-256
+├── crt0.s                      # 6502 assembly bootloader, NMI VBlank, PPU & APU drivers
 ├── include/
-│   ├── neslib.h            # NES hardware interface prototypes and constants
-│   ├── dungeon.h           # Dungeon layouts, metatiles, and room definitions
-│   ├── player.h            # Player hero state, combat, and movement prototypes
-│   ├── enemies.h           # Enemy AI, projectiles, items, and boss definitions
-│   └── audio.h             # Chiptune music and sound effect declarations
+│   ├── neslib.h                # Hardware registers and helper macros
+│   ├── dungeon.h               # Dungeon layouts, 3 floor maps, metatile definitions
+│   ├── player.h                # Player hero physics, sword beam, inventory & armor
+│   ├── enemies.h               # Monster AI, 3 bosses, projectiles, item drops
+│   └── audio.h                 # APU chiptune track declarations
 ├── src/
-│   ├── main.c              # Game state machine (Title, Play, Pause, GameOver, Win)
-│   ├── dungeon.c           # Room loader, tile rendering, HUD stats, and interactions
-│   ├── player.c            # Hero physics, sword attacks, and tile collisions
-│   ├── enemies.c           # Slime, skeleton, knight, projectile, and dragon AI
-│   ├── audio.c             # APU chiptune driver and melody sequencing
-│   └── graphics.s          # 8KB CHR-ROM Pattern Tables in 6502 Assembly
+│   ├── main.c                  # Main state machine (Title, Story, Play, Inventory, Win)
+│   ├── dungeon.c               # Metatile renderer, HUD stats, chests, pots, door logic
+│   ├── player.c                # Hero combat, sword slash hitbox, outfit palettes
+│   ├── enemies.c               # Slime, Skeleton, Knight, Bat, 3 Boss engines
+│   ├── audio.c                 # Chiptune sound driver and melodic sequencing
+│   └── graphics.s              # 8KB CHR-ROM Pattern Tables in 6502 Assembly
 ├── web/
-│   ├── index.html          # Web arcade player with CRT frame and game manual
-│   ├── style.css           # Retro styling
-│   ├── emulator.js         # Web Audio and JSNES emulator runtime
-│   └── server.py           # Local HTTP server
-└── README.md
+│   ├── index.html              # HTML5 browser player interface
+│   ├── style.css               # Modern dark retro styling & layout
+│   ├── emulator.js             # JSNES Web Audio & Web Gamepad bridge
+│   ├── server.py               # Local development HTTP server
+│   └── logo.jpg                # Official game logo & box art
+└── .github/workflows/
+    └── build-release.yml       # GitHub Actions automated build & release pipeline
 ```
 
 ---
 
-## 🚀 Building and Running
+## 🔨 Building from Source
 
-### 1. Build the .NES ROM
-Run `make` to compile the CHR graphics, assemble `crt0.s`, compile C sources with `cc65`, and link `dungeon_crawler.nes`:
+### Prerequisites:
+Install the `cc65` 6502 C compiler suite:
+
 ```bash
+# Ubuntu / Debian
+sudo apt-get update && sudo apt-get install -y build-essential cc65
+
+# Or build cc65 from source:
+git clone https://github.com/cc65/cc65.git
+cd cc65 && make -j$(nproc) && sudo make install
+```
+
+### Build the ROM:
+```bash
+make clean
 make
 ```
+This produces `dungeon_crawler.nes` (an authentic 40,976-byte iNES cartridge ROM).
 
-### 2. Play in Web Browser
-Start the local web server:
+---
+
+## 🎮 Running Locally in Web Browser
+
+To launch the built-in HTML5 web emulator:
+
 ```bash
-make run
-# or: python3 web/server.py 8000
+python3 web/server.py 8080
 ```
-Open **[http://localhost:8000](http://localhost:8000)** in any modern web browser.
-
-### 3. Play in Native Emulators or Real Hardware
-You can directly open `dungeon_crawler.nes` in any NES emulator:
-- **Mesen**: `mesen dungeon_crawler.nes`
-- **FCEUX**: `fceux dungeon_crawler.nes`
-- **RetroArch**: Load Core `Nestopia UE` or `FCEUmm` -> open `dungeon_crawler.nes`
-- **Flash Carts**: Copy `dungeon_crawler.nes` to an SD card for EverDrive N8 / PowerPak to play on real NES / Famicom hardware!
+Open **[http://localhost:8080](http://localhost:8080)** in any modern web browser to play!
 
 ---
 
 ## 📜 License
-MIT License. Created with C and 6502 Assembly for the Nintendo Entertainment System.
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.

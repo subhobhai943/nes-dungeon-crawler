@@ -1,7 +1,6 @@
 #include "../include/neslib.h"
 #include "../include/audio.h"
 
-// APU Register definitions for direct audio control
 #define APU_P1_CTRL  *((volatile unsigned char*)0x4000)
 #define APU_P1_RAMP  *((volatile unsigned char*)0x4001)
 #define APU_P1_FT    *((volatile unsigned char*)0x4002)
@@ -16,16 +15,10 @@
 #define APU_TR_FT    *((volatile unsigned char*)0x400A)
 #define APU_TR_CT    *((volatile unsigned char*)0x400B)
 
-#define APU_NO_CTRL  *((volatile unsigned char*)0x400C)
-#define APU_NO_FREQ  *((volatile unsigned char*)0x400E)
-#define APU_NO_LEN   *((volatile unsigned char*)0x400F)
-
 static unsigned char current_track = MUSIC_NONE;
 static unsigned char music_step_idx = 0;
 static unsigned char music_tick = 0;
 
-// Note frequency lookup table (16-bit timer values for NTSC NES)
-// Index: 0=Rest, 1=C3, 2=D3, 3=E3, 4=F3, 5=G3, 6=A3, 7=B3, 8=C4, 9=D4, 10=E4, 11=F4, 12=G4, 13=A4, 14=B4, 15=C5
 static const unsigned int NOTE_FREQ[16] = {
     0,      // 0: Rest
     0x0356, // 1: C3 (130.8 Hz)
@@ -45,38 +38,45 @@ static const unsigned int NOTE_FREQ[16] = {
     0x00D5  // 15: C5 (523.3 Hz)
 };
 
-// Track 1: Title Screen Theme (Heroic & mysterious arpeggios)
+// Melodies
 static const unsigned char MUSIC_TITLE_NOTES[32] = {
-    1, 5, 8, 12, 10, 8, 5, 3,
-    2, 6, 9, 13, 12, 9, 6, 4,
-    1, 5, 8, 12, 13, 12, 10, 8,
-    5, 8, 12, 15, 12, 10, 8, 5
+    1, 5, 8, 12, 10, 8, 5, 3,  2, 6, 9, 13, 12, 9, 6, 4,
+    1, 5, 8, 12, 13, 12, 10, 8, 5, 8, 12, 15, 12, 10, 8, 5
 };
 
-// Track 2: Dungeon Crawl Theme (Driving, dark rhythmic beat)
-static const unsigned char MUSIC_DUNGEON_NOTES[32] = {
-    1, 1, 4, 5,  1, 1, 6, 5,
-    1, 1, 4, 5,  8, 6, 5, 4,
-    2, 2, 5, 6,  2, 2, 7, 6,
-    1, 5, 8, 10, 8, 5, 4, 3
+static const unsigned char MUSIC_STORY_NOTES[16] = {
+    1, 0, 5, 0, 4, 0, 3, 0,  2, 0, 4, 0, 1, 0, 0, 0
 };
 
-// Track 3: Boss Battle Theme (Urgent, fast tempo pulse)
+static const unsigned char MUSIC_CRYPT_NOTES[32] = {
+    1, 1, 4, 5,  1, 1, 6, 5,  1, 1, 4, 5,  8, 6, 5, 4,
+    2, 2, 5, 6,  2, 2, 7, 6,  1, 5, 8, 10, 8, 5, 4, 3
+};
+
+static const unsigned char MUSIC_MAGMA_NOTES[32] = {
+    2, 4, 6, 8,  9, 8, 6, 4,  2, 4, 6, 9, 11, 9, 6, 4,
+    3, 5, 7, 9, 10, 9, 7, 5,  2, 6, 8, 12, 10, 8, 6, 4
+};
+
+static const unsigned char MUSIC_DRAGON_CITADEL_NOTES[32] = {
+    1, 5, 8, 12, 13, 12, 8, 5,  4, 8, 11, 15, 13, 11, 8, 4,
+    5, 9, 12, 15, 14, 12, 9, 5,  1, 8, 12, 15, 12, 8, 5, 1
+};
+
 static const unsigned char MUSIC_BOSS_NOTES[16] = {
-    15, 12, 10, 12, 15, 12, 10, 8,
-    13, 10, 8, 10,  13, 10, 8, 5
+    15, 12, 10, 12, 15, 12, 10, 8,  13, 10, 8, 10, 13, 10, 8, 5
 };
 
-// Track 4: Victory Fanfare (Triumphant brass)
+static const unsigned char MUSIC_FLOOR_CLEAR_NOTES[16] = {
+    5, 8, 12, 15, 12, 15, 15, 0,  0, 0, 0, 0, 0, 0, 0, 0
+};
+
 static const unsigned char MUSIC_VICTORY_NOTES[16] = {
-    8, 8, 8, 12, 10, 12, 15, 0,
-    12, 15, 15, 15, 15, 0, 0, 0
+    8, 8, 8, 12, 10, 12, 15, 0,  12, 15, 15, 15, 15, 0, 0, 0
 };
 
-// Track 5: Game Over (Descent)
 static const unsigned char MUSIC_GAMEOVER_NOTES[16] = {
-    10, 9, 8, 6,  5, 4, 3, 1,
-    0, 0, 0, 0,   0, 0, 0, 0
+    10, 9, 8, 6, 5, 4, 3, 1,  0, 0, 0, 0, 0, 0, 0, 0
 };
 
 void audio_init(void) {
@@ -103,12 +103,16 @@ void music_stop(void) {
 void audio_update_frame(void) {
     unsigned char note = 0;
     unsigned int freq = 0;
-    unsigned char speed = 8; // ticks per note
+    unsigned char speed = 8;
 
     if (current_track == MUSIC_NONE) return;
 
-    if (current_track == MUSIC_BOSS) {
+    if (current_track == MUSIC_BOSS1_SKELETON || current_track == MUSIC_BOSS2_GOLEM || current_track == MUSIC_BOSS3_FINAL) {
         speed = 5; // Fast boss tempo
+    } else if (current_track == MUSIC_STORY_INTRO) {
+        speed = 12; // Slow atmospheric intro
+    } else if (current_track == MUSIC_FLOOR_CLEAR) {
+        speed = 6;
     } else if (current_track == MUSIC_VICTORY) {
         speed = 10;
     } else if (current_track == MUSIC_GAMEOVER) {
@@ -119,44 +123,60 @@ void audio_update_frame(void) {
     if (music_tick < speed) return;
     music_tick = 0;
 
-    // Fetch note for current track
-    if (current_track == MUSIC_TITLE) {
-        note = MUSIC_TITLE_NOTES[music_step_idx & 31];
-        music_step_idx++;
-        if (music_step_idx >= 32) music_step_idx = 0;
-    } else if (current_track == MUSIC_DUNGEON) {
-        note = MUSIC_DUNGEON_NOTES[music_step_idx & 31];
-        music_step_idx++;
-        if (music_step_idx >= 32) music_step_idx = 0;
-    } else if (current_track == MUSIC_BOSS) {
-        note = MUSIC_BOSS_NOTES[music_step_idx & 15];
-        music_step_idx++;
-        if (music_step_idx >= 16) music_step_idx = 0;
-    } else if (current_track == MUSIC_VICTORY) {
-        note = MUSIC_VICTORY_NOTES[music_step_idx & 15];
-        if (music_step_idx < 15) music_step_idx++;
-    } else if (current_track == MUSIC_GAMEOVER) {
-        note = MUSIC_GAMEOVER_NOTES[music_step_idx & 15];
-        if (music_step_idx < 15) music_step_idx++;
+    switch (current_track) {
+        case MUSIC_TITLE:
+            note = MUSIC_TITLE_NOTES[music_step_idx & 31];
+            music_step_idx = (music_step_idx + 1) & 31;
+            break;
+        case MUSIC_STORY_INTRO:
+            note = MUSIC_STORY_NOTES[music_step_idx & 15];
+            music_step_idx = (music_step_idx + 1) & 15;
+            break;
+        case MUSIC_FLOOR1_CRYPT:
+            note = MUSIC_CRYPT_NOTES[music_step_idx & 31];
+            music_step_idx = (music_step_idx + 1) & 31;
+            break;
+        case MUSIC_FLOOR2_MAGMA:
+            note = MUSIC_MAGMA_NOTES[music_step_idx & 31];
+            music_step_idx = (music_step_idx + 1) & 31;
+            break;
+        case MUSIC_FLOOR3_DRAGON:
+            note = MUSIC_DRAGON_CITADEL_NOTES[music_step_idx & 31];
+            music_step_idx = (music_step_idx + 1) & 31;
+            break;
+        case MUSIC_BOSS1_SKELETON:
+        case MUSIC_BOSS2_GOLEM:
+        case MUSIC_BOSS3_FINAL:
+            note = MUSIC_BOSS_NOTES[music_step_idx & 15];
+            music_step_idx = (music_step_idx + 1) & 15;
+            break;
+        case MUSIC_FLOOR_CLEAR:
+            note = MUSIC_FLOOR_CLEAR_NOTES[music_step_idx & 15];
+            if (music_step_idx < 15) music_step_idx++;
+            break;
+        case MUSIC_VICTORY:
+            note = MUSIC_VICTORY_NOTES[music_step_idx & 15];
+            if (music_step_idx < 15) music_step_idx++;
+            break;
+        case MUSIC_GAMEOVER:
+            note = MUSIC_GAMEOVER_NOTES[music_step_idx & 15];
+            if (music_step_idx < 15) music_step_idx++;
+            break;
     }
 
     if (note == 0) {
-        // Rest
         APU_P1_CTRL = 0x30;
         APU_TR_CTRL = 0x80;
     } else {
         freq = NOTE_FREQ[note & 15];
-        
-        // Pulse 1 melody
-        APU_P1_CTRL = 0x8A; // 50% duty, volume 10
+        APU_P1_CTRL = 0x8A;
         APU_P1_FT   = (unsigned char)(freq & 0xFF);
         APU_P1_CT   = (unsigned char)((freq >> 8) & 0x07) | 0x08;
 
-        // Triangle bass harmony (one octave lower)
         if (freq > 0) {
             unsigned int tri_freq = freq << 1;
             if (tri_freq < 0x07FF) {
-                APU_TR_CTRL = 0xFF; // Linear counter max
+                APU_TR_CTRL = 0xFF;
                 APU_TR_FT   = (unsigned char)(tri_freq & 0xFF);
                 APU_TR_CT   = (unsigned char)((tri_freq >> 8) & 0x07) | 0x08;
             }
